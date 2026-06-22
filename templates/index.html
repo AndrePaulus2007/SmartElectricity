@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Smart Electricity</title>
+
+<style>
+
+body{
+    font-family:Segoe UI;
+    margin:0;
+
+    background:
+    linear-gradient(
+    rgba(15,23,42,0.9),
+    rgba(15,23,42,0.9)),
+    url('https://images.unsplash.com/photo-1518770660439-4636190af475');
+
+    background-size:cover;
+    background-attachment:fixed;
+
+    color:white;
+}
+
+.header{
+    text-align:center;
+    padding:25px;
+}
+
+.container{
+    width:90%;
+    max-width:1100px;
+    margin:auto;
+}
+
+.card{
+    background:rgba(255,255,255,0.95);
+    color:black;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+input{
+    width:95%;
+    padding:8px;
+}
+
+button{
+    background:#06b6d4;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0891b2;
+}
+
+.boros{
+    background:#fef3c7;
+    color:black;
+    padding:15px;
+    border-radius:10px;
+}
+
+.summary{
+    background:#dbeafe;
+    color:black;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h1>⚡ SMART ELECTRICITY</h1>
+
+<h3>Monitor Your Energy, Control Your Cost</h3>
+
+<p>Tanggal Perhitungan: {{ tanggal }}</p>
+
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<form method="POST">
+
+<h2>Data Perangkat Elektronik</h2>
+
+<table id="alatTable">
+
+<tr>
+<th>Nama Perangkat</th>
+<th>Daya (Watt)</th>
+<th>Rata Rata Durasi Pemakaian per Hari (Jam)</th>
+</tr>
+
+{% for item in data_input %}
+
+<tr>
+
+<td>
+<input
+name="nama[]"
+value="{{ item.nama }}"
+required>
+</td>
+
+<td>
+<input
+type="number"
+name="daya[]"
+value="{{ item.daya }}"
+required>
+</td>
+
+<td>
+<input
+type="number"
+step="0.1"
+name="jam[]"
+value="{{ item.jam }}"
+required>
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<button
+type="button"
+onclick="tambahBaris()">
+
++ Tambah Perangkat
+
+</button>
+
+<br><br>
+
+<label>
+Jumlah Hari
+</label>
+
+<input
+type="number"
+name="hari"
+value="{{ hari }}"
+required>
+
+<br><br>
+
+<label>
+Tarif Listrik (Rp/kWh)
+</label>
+
+<input
+type="number"
+step="0.01"
+name="tarif"
+value="{{ tarif }}"
+required>
+
+<br><br>
+
+<label>
+Saldo Token Listrik Awal (Opsional)
+</label>
+
+<input
+type="number"
+name="token_awal"
+value="{{ token_awal }}">
+
+<br><br>
+
+<button type="submit">
+
+Hitung Konsumsi Listrik
+
+</button>
+
+</form>
+
+</div>
+
+{% if hasil %}
+
+<div class="card">
+
+<h2>📊 Hasil Perhitungan</h2>
+
+<table>
+
+<tr>
+<th>Perangkat</th>
+<th>Energi (kWh)</th>
+<th>Biaya (Rp)</th>
+</tr>
+
+{% for item in hasil %}
+
+<tr>
+
+<td>{{ item.nama }}</td>
+
+<td>{{ item.energi }}</td>
+
+<td>
+Rp {{ "{:,.0f}".format(item.biaya) }}
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<div class="summary">
+
+<h3>
+Total Energi :
+{{ total_energi }} kWh
+</h3>
+
+<h3>
+Total Biaya :
+Rp {{ "{:,.0f}".format(total_biaya) }}
+</h3>
+
+{% if sisa_token is not none %}
+
+<h3>
+Sisa Saldo Token :
+Rp {{ "{:,.0f}".format(sisa_token) }}
+</h3>
+
+{% endif %}
+
+</div>
+
+<div class="boros">
+
+<h3>
+🏆 Perangkat Paling Boros
+</h3>
+
+<p>
+<b>{{ perangkat_terboros.nama }}</b>
+</p>
+
+<p>
+Energi :
+{{ perangkat_terboros.energi }} kWh
+</p>
+
+<p>
+Biaya :
+Rp {{ "{:,.0f}".format(perangkat_terboros.biaya) }}
+</p>
+
+</div>
+
+</div>
+
+{% endif %}
+
+</div>
+
+<script>
+
+function tambahBaris(){
+
+let table =
+document.getElementById(
+"alatTable"
+);
+
+let row =
+table.insertRow();
+
+row.innerHTML = `
+<td>
+<input
+name="nama[]"
+required>
+</td>
+
+<td>
+<input
+type="number"
+name="daya[]"
+required>
+</td>
+
+<td>
+<input
+type="number"
+step="0.1"
+name="jam[]"
+required>
+</td>
+`;
+
+}
+
+</script>
+
+</body>
+</html>
